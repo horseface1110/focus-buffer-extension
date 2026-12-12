@@ -91,6 +91,10 @@ function loadBackground(options = {}) {
     permissions: {
       onAdded: event(listeners.permissionAdded),
       onRemoved: event(listeners.permissionRemoved),
+      // Every host reads back as one broad pattern, as Chrome reports it.
+      async getAll() {
+        return { origins: granted === "all" ? ["*://*/*"] : Array.from(granted) };
+      },
       async contains({ origins }) {
         return granted === "all" || origins.every((origin) => granted.has(origin));
       },
