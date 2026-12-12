@@ -441,8 +441,13 @@ for (const id of FB.FEATURE_IDS) {
         return state.blockedTargets.slice();
       });
 
+      // Keep the permission while another target still relies on it. A
+      // subdomain target ("m.youtube.com" under "youtube.com") counts too:
+      // Chrome stores no separate grant for a host its wildcard already
+      // covered, so revoking "*.youtube.com" would cut the subdomain off.
       const host = FB.hostOf(target);
-      if (host && !remaining.some((item) => FB.hostOf(item) === host)) {
+      const related = (other) => other === host || other.endsWith("." + host) || host.endsWith("." + other);
+      if (host && !remaining.some((item) => related(FB.hostOf(item)))) {
         try {
           await api.permissions.remove({ origins: FB.originsFor(target) });
         } catch (error) {

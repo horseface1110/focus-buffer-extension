@@ -106,6 +106,25 @@ test("targets can be added and removed, and the registration follows", async () 
   assert.ok(!bg.calls.registered[0].matches.includes("*://reddit.com/*"));
 });
 
+test("removing a site keeps the permission a related site still needs", async () => {
+  const bg = loadBackground({ features: [] });
+  await bg.send("targets/add", { target: "m.youtube.com" });
+  await bg.send("targets/add", { target: "https://news.example.com/sports" });
+
+  // The parent domain goes, its subdomain stays: *.youtube.com must stay granted.
+  await bg.send("targets/remove", { target: "youtube.com" });
+  assert.deepEqual(bg.calls.removedOrigins, []);
+
+  // The subdomain goes, the parent stays (here, the URL target on the same host).
+  await bg.send("targets/add", { target: "example.com" });
+  await bg.send("targets/remove", { target: "https://news.example.com/sports" });
+  assert.deepEqual(bg.calls.removedOrigins, []);
+
+  // Nothing related is left: now it is revoked.
+  await bg.send("targets/remove", { target: "m.youtube.com" });
+  assert.deepEqual(bg.calls.removedOrigins, ["*://m.youtube.com/*", "*://*.m.youtube.com/*"]);
+});
+
 test("adding a site reaches tabs already open on it, once", async () => {
   const bg = loadBackground({
     features: [],
