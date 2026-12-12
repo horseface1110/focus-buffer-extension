@@ -29,7 +29,7 @@ App Store 和 Chrome Web Store 的上架文字。主要語言是繁體中文，�
 
 **支援網址**：https://github.com/ncchen99/focus-buffer-extension/issues
 
-**隱私權政策網址**：https://github.com/ncchen99/focus-buffer-extension/blob/unified-modes/PRIVACY.md
+**隱私權政策網址**：https://github.com/ncchen99/focus-buffer-extension/blob/main/PRIVACY.md
 
 **描述**：
 
