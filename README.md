@@ -6,6 +6,10 @@
 
 打開分心網站前，先停一下。
 
+[![在 Chrome 線上應用程式商店下載先緩緩](https://img.shields.io/badge/Chrome_線上應用程式商店-加到_Chrome-2d7569?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/hlppkppmkldmlhfapadhmjcnefgalhgo)
+
+[![Chrome Web Store 版本](https://img.shields.io/chrome-web-store/v/hlppkppmkldmlhfapadhmjcnefgalhgo?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white&color=2d7569)](https://chromewebstore.google.com/detail/hlppkppmkldmlhfapadhmjcnefgalhgo)
+[![Chrome Web Store 使用者數](https://img.shields.io/chrome-web-store/users/hlppkppmkldmlhfapadhmjcnefgalhgo?label=users&color=2d7569)](https://chromewebstore.google.com/detail/hlppkppmkldmlhfapadhmjcnefgalhgo)
 ![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-2d7569?logo=googlechrome&logoColor=white)
 ![Safari iOS](https://img.shields.io/badge/Safari-iOS_17+-2d7569?logo=safari&logoColor=white)
 ![Safari macOS](https://img.shields.io/badge/Safari-macOS_13+-2d7569?logo=safari&logoColor=white)
@@ -28,7 +32,7 @@
 
 | 平台 | 狀態 |
 |---|---|
-| Chrome | 尚未上架，在 `chrome://extensions/` 開啟開發人員模式，「載入未封裝項目」選 `extension` 資料夾 |
+| Chrome | [Chrome 線上應用程式商店下載](https://chromewebstore.google.com/detail/hlppkppmkldmlhfapadhmjcnefgalhgo)，自行建置在 `chrome://extensions/` 開啟開發人員模式，「載入未封裝項目」選 `extension` 資料夾 |
 | iPhone（Safari） | [App Store 下載](https://apps.apple.com/tw/app/id6837897632)，自行建置見 [ios/README.md](ios/README.md) |
 | Mac（Safari） | [Mac App Store 下載](https://apps.apple.com/tw/app/id6837897632?platform=mac)，自行建置見 [mac/README.md](mac/README.md) |
 
