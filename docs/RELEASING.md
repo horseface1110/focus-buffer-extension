@@ -2,7 +2,7 @@
 
 「先緩緩」有兩個發行管道，版本號要一致：
 
-- **Chrome Web Store**：上傳 `extension/` 的 zip。
+- **Chrome Web Store**：上傳 `extension/` 的 zip。2026 年 12 月 12 日以 1.0.0 版公開上架，[商店頁面](https://chromewebstore.google.com/detail/hlppkppmkldmlhfapadhmjcnefgalhgo)，項目 ID `hlppkppmkldmlhfapadhmjcnefgalhgo`，之後的版本都更新同一個項目。
 - **App Store（iPhone）**：用 `scripts/ios-archive.sh` 簽署並上傳，先進 TestFlight，再送審。
 
 ## 一次性準備

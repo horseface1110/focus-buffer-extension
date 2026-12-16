@@ -234,6 +234,43 @@ for (const id of FB.FEATURE_IDS) {
   };
 
   // ---------------------------------------------------------------------
+  // Host permissions. Removing a target revokes the grants around its host
+  // that no remaining target needs. "*://h/*" serves h itself and
+  // "*://*.h/*" serves h and every subdomain; Chrome stores no separate
+  // grant for a host a wildcard already covered, so a subdomain target can
+  // rely on its parent's wildcard. Reading the actual grants also catches a
+  // parent's wildcard left behind for a subdomain that is now gone too.
+  // ---------------------------------------------------------------------
+  const HOST_ORIGIN = /^\*:\/\/(\*\.)?([^*/]+)\/\*$/;
+
+  async function releaseHosts(host, remainingHosts) {
+    let granted;
+    try {
+      granted = (await api.permissions.getAll()).origins || [];
+    } catch (error) {
+      // No getAll here: fall back to the removed host's own patterns.
+      granted = FB.originsFor(host);
+    }
+    const related = (other) => other === host || other.endsWith("." + host) || host.endsWith("." + other);
+    const unused = granted.filter((origin) => {
+      const match = HOST_ORIGIN.exec(origin);
+      if (!match || !related(match[2])) {
+        return false;
+      }
+      const wildcard = Boolean(match[1]);
+      return !remainingHosts.some((other) => other === match[2] || (wildcard && other.endsWith("." + match[2])));
+    });
+    if (unused.length === 0) {
+      return;
+    }
+    try {
+      await api.permissions.remove({ origins: unused });
+    } catch (error) {
+      // The browser keeps it (a required permission, say).
+    }
+  }
+
+  // ---------------------------------------------------------------------
   // Content-script registration. Safari (and now Chrome too) only runs the
   // content script on hosts the user granted, so the registration follows
   // the target list and the granted permissions.
@@ -442,12 +479,8 @@ for (const id of FB.FEATURE_IDS) {
       });
 
       const host = FB.hostOf(target);
-      if (host && !remaining.some((item) => FB.hostOf(item) === host)) {
-        try {
-          await api.permissions.remove({ origins: FB.originsFor(target) });
-        } catch (error) {
-          // The permission was never granted, or the browser keeps it.
-        }
+      if (host) {
+        await releaseHosts(host, remaining.map(FB.hostOf));
       }
       await syncContentScripts();
       return { target: target };

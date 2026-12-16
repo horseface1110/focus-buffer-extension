@@ -6,6 +6,9 @@ const { loadBackground } = require("../helpers/background.js");
 
 const YT = "https://www.youtube.com/watch?v=1";
 
+// The match patterns a host grant adds.
+const hostGrant = (...hosts) => hosts.flatMap((host) => ["*://" + host + "/*", "*://*." + host + "/*"]);
+
 test("normalizeTarget accepts domains and URLs and rejects everything else", () => {
   const { FB } = loadBackground({ features: [] });
   assert.equal(FB.normalizeTarget("  Reddit.com/ "), "reddit.com");
@@ -91,7 +94,7 @@ test("closing from the overlay closes the tab and is counted", async () => {
 });
 
 test("targets can be added and removed, and the registration follows", async () => {
-  const bg = loadBackground({ features: [] });
+  const bg = loadBackground({ features: [], granted: hostGrant("facebook.com", "instagram.com", "youtube.com", "reddit.com") });
   await bg.send("targets/add", { target: "https://www.Reddit.com/" });
   assert.deepEqual(bg.data.local.blockedTargets, ["facebook.com", "instagram.com", "reddit.com", "youtube.com"]);
   assert.ok(bg.calls.registered[0].matches.includes("*://*.reddit.com/*"));
@@ -104,6 +107,64 @@ test("targets can be added and removed, and the registration follows", async () 
   assert.ok(!bg.data.local.blockedTargets.includes("reddit.com"));
   assert.ok(bg.calls.removedOrigins.includes("*://reddit.com/*"));
   assert.ok(!bg.calls.registered[0].matches.includes("*://reddit.com/*"));
+});
+
+test("removing a site keeps the permission a related site still needs", async () => {
+  const bg = loadBackground({ features: [], granted: hostGrant("youtube.com", "example.com") });
+  await bg.send("targets/add", { target: "m.youtube.com" });
+  await bg.send("targets/add", { target: "https://news.example.com/sports" });
+
+  // The parent domain goes, its subdomain stays: *.youtube.com must stay granted.
+  await bg.send("targets/remove", { target: "youtube.com" });
+  assert.deepEqual(bg.calls.removedOrigins, ["*://youtube.com/*"]);
+  assert.ok(await bg.api.permissions.contains({ origins: ["*://*.youtube.com/*"] }));
+
+  // The subdomain goes, the parent stays (here, the URL target on the same host).
+  await bg.send("targets/add", { target: "example.com" });
+  await bg.send("targets/remove", { target: "https://news.example.com/sports" });
+  assert.deepEqual(bg.calls.removedOrigins, ["*://youtube.com/*"]);
+
+  // Nothing related is left: the parent's wildcard goes too.
+  await bg.send("targets/remove", { target: "m.youtube.com" });
+  assert.deepEqual(bg.calls.removedOrigins, ["*://youtube.com/*", "*://*.youtube.com/*"]);
+});
+
+test("removing the last related site revokes the parent's and the subdomain's grants", async () => {
+  const bg = loadBackground({ features: [], granted: hostGrant("youtube.com", "m.youtube.com", "instagram.com") });
+  await bg.send("targets/add", { target: "m.youtube.com" });
+
+  await bg.send("targets/remove", { target: "youtube.com" });
+  assert.deepEqual(bg.calls.removedOrigins, ["*://youtube.com/*"]);
+
+  await bg.send("targets/remove", { target: "m.youtube.com" });
+  assert.deepEqual(bg.calls.removedOrigins.slice(1).sort(), ["*://*.m.youtube.com/*", "*://*.youtube.com/*", "*://m.youtube.com/*"]);
+  assert.deepEqual((await bg.api.permissions.getAll()).origins, hostGrant("instagram.com"));
+});
+
+test("removing a subdomain keeps the grants its parent still needs", async () => {
+  const bg = loadBackground({ features: [], granted: hostGrant("youtube.com", "a.b.youtube.com") });
+  await bg.send("targets/add", { target: "a.b.youtube.com" });
+
+  await bg.send("targets/remove", { target: "a.b.youtube.com" });
+  assert.deepEqual(bg.calls.removedOrigins, ["*://a.b.youtube.com/*", "*://*.a.b.youtube.com/*"]);
+  assert.deepEqual((await bg.api.permissions.getAll()).origins, hostGrant("youtube.com"));
+});
+
+test("removing a site leaves broad and unrelated grants alone", async () => {
+  const bg = loadBackground({ features: [], granted: ["*://*/*", "<all_urls>"].concat(hostGrant("youtube.com", "instagram.com", "notyoutube.com")) });
+  await bg.send("targets/remove", { target: "youtube.com" });
+  assert.deepEqual(bg.calls.removedOrigins, hostGrant("youtube.com"));
+});
+
+test("without permissions.getAll, removing a site revokes its own unused patterns", async () => {
+  const bg = loadBackground({ features: [], granted: hostGrant("youtube.com", "m.youtube.com") });
+  delete bg.api.permissions.getAll;
+  await bg.send("targets/add", { target: "m.youtube.com" });
+
+  await bg.send("targets/remove", { target: "youtube.com" });
+  assert.deepEqual(bg.calls.removedOrigins, ["*://youtube.com/*"]);
+  await bg.send("targets/remove", { target: "m.youtube.com" });
+  assert.deepEqual(bg.calls.removedOrigins.slice(1), hostGrant("m.youtube.com"));
 });
 
 test("adding a site reaches tabs already open on it, once", async () => {
