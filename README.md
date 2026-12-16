@@ -6,7 +6,7 @@
 
 打開分心網站前，先停一下。
 
-[![在 Chrome 線上應用程式商店下載先緩緩](https://img.shields.io/badge/Chrome_線上應用程式商店-加到_Chrome-2d7569?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/hlppkppmkldmlhfapadhmjcnefgalhgo)
+<a href="https://chromewebstore.google.com/detail/hlppkppmkldmlhfapadhmjcnefgalhgo"><img src="https://developer.chrome.com/static/docs/webstore/branding/image/iNEddTyWiMfLSwFD6qGq.png" height="58" alt="在 Chrome 線上應用程式商店下載先緩緩"></a>
 
 [![Chrome Web Store 版本](https://img.shields.io/chrome-web-store/v/hlppkppmkldmlhfapadhmjcnefgalhgo?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white&color=2d7569)](https://chromewebstore.google.com/detail/hlppkppmkldmlhfapadhmjcnefgalhgo)
 [![Chrome Web Store 使用者數](https://img.shields.io/chrome-web-store/users/hlppkppmkldmlhfapadhmjcnefgalhgo?label=users&color=2d7569)](https://chromewebstore.google.com/detail/hlppkppmkldmlhfapadhmjcnefgalhgo)
